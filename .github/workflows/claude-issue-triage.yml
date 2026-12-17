@@ -56,6 +56,13 @@ jobs:
             - **Cómo verificar:** pasos manuales en el navegador para comprobar la corrección.
             - **Información faltante:** preguntas al autor si el reporte es ambiguo (omite la sección si no aplica).
 
+            FORMATO MARKDOWN: todo el comentario debe estar escrito en GitHub Flavored Markdown válido, para que GitHub lo renderice correctamente:
+            - Usa encabezados (`##`), listas con `-`, negritas con `**`, y código en línea con comillas invertidas (`` ` ``).
+            - Los fragmentos de código van en bloques con triple comilla invertida y el lenguaje indicado (```js, ```html, ```css).
+            - Las referencias a archivos y líneas se escriben en código en línea (p. ej. `game.js:120`) y las verificaciones manuales como lista numerada.
+            - No uses HTML salvo la marca `<!-- claude-triage -->` del inicio. Deja una línea en blanco entre secciones y bloques.
+            - Pasa el cuerpo a `gh issue comment --body "..."` con saltos de línea reales (no `\n` literales) para que el Markdown se renderice bien.
+
             Si el issue no tiene suficiente información para diagnosticar, dilo claramente en lugar de inventar una causa.
           claude_args: |
             --allowed-tools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label list:*)"
