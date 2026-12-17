@@ -16,10 +16,30 @@ body {
 }
 
 .wrapper {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
+.game-title {
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 10px;
+  margin-right: -10px; /* compensa el letter-spacing final para centrar */
+  text-align: center;
+}
+
+.game-title span:nth-child(1) { color: #e57373; }
+.game-title span:nth-child(2) { color: #ffb74d; }
+.game-title span:nth-child(3) { color: #ffd54f; }
+.game-title span:nth-child(4) { color: #81c784; }
+.game-title span:nth-child(5) { color: #4dd0e1; }
+.game-title span:nth-child(6) { color: #ba68c8; }
+
 .game-container {
+  position: relative;
   display: flex;
   gap: 20px;
   align-items: flex-start;
@@ -149,4 +169,24 @@ kbd {
 
 #restart-btn:hover {
   background: #9bbdff;
+}
+
+/* ---- Pantallas de poca altura: escalar el tablero para evitar scroll ---- */
+@media (max-height: 700px) {
+  body {
+    padding: 8px 0;
+  }
+
+  .wrapper {
+    gap: 8px;
+  }
+
+  .game-title {
+    font-size: 24px;
+  }
+
+  #board {
+    height: calc(100vh - 80px);
+    width: auto;
+  }
 }
