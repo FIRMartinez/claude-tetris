@@ -43,7 +43,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Power-up Bomba**: con un 10 % de probabilidad, una pieza trae un bloque bomba (marcado con una bomba dibujada). Al fijarse la pieza, destruye un área de 3×3 centrada en ese bloque y suma 10 puntos × nivel por cada bloque destruido.
 - **Power-up Rayo**: con un 10 % de probabilidad (exclusivo con la bomba), una pieza trae un bloque con un rayo. Al fijarse la pieza, vacía la fila completa o la columna completa de ese bloque (orientación aleatoria, indicada por el rayo horizontal o vertical) y suma 10 puntos × nivel por cada bloque destruido. Las filas superiores no bajan.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** (`P` o `Esc`): Reanudar, Reiniciar, Ver controles y selector de **Nivel inicial** (1–10, guardado en `localStorage` como `tetris.startLevel` y aplicado al reiniciar). Los controles del juego se bloquean mientras el menú está abierto.
+- **Game Over** con opción de reinicio.
 
 ---
 
@@ -86,7 +87,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` / `Esc` | Abrir / cerrar el menú de pausa |
 
 ---
 
@@ -100,7 +101,7 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay `#overlay` para **GAME OVER** y otro `#pause-menu` para el menú de **PAUSA**.
 
 ### 2. `style.css`
 
