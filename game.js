@@ -253,6 +253,7 @@ function togglePause() {
 }
 
 function loop(ts) {
+  if (gameOver) return;
   const dt = ts - lastTime;
   lastTime = ts;
   dropAccum += dt;
@@ -265,6 +266,7 @@ function loop(ts) {
     }
   }
   draw();
+  if (gameOver) return; // endGame() canceló el frame: no reprogramar el bucle
   animId = requestAnimationFrame(loop);
 }
 
