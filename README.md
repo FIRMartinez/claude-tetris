@@ -44,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Power-up Bomba**: con un 10 % de probabilidad, una pieza trae un bloque bomba (marcado con una bomba dibujada). Al fijarse la pieza, destruye un área de 3×3 centrada en ese bloque y suma 10 puntos × nivel por cada bloque destruido.
 - **Power-up Rayo**: con un 10 % de probabilidad (exclusivo con la bomba), una pieza trae un bloque con un rayo. Al fijarse la pieza, vacía la fila completa o la columna completa de ese bloque (orientación aleatoria, indicada por el rayo horizontal o vertical) y suma 10 puntos × nivel por cada bloque destruido. Las filas superiores no bajan.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Tabla de récords local**: el Top 5 de puntuaciones (con el nombre del jugador, máx. 12 caracteres) se guarda en `localStorage` (clave `tetris.records`) junto con el **mejor combo** y las **líneas máximas** conseguidas. Se muestra en la pantalla de inicio y en el Game Over; si tu puntuación entra en el top se pide el nombre (Enter o «Guardar») y la fila nueva se resalta. El botón «Resetear records» de la pantalla de inicio borra todo (con confirmación).
 
 ---
 
