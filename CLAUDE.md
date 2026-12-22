@@ -20,7 +20,7 @@ Three files, all coupled through DOM ids:
 
 Things that span the file and are easy to get wrong:
 
-- **Piece encoding**: the board is a `ROWS × COLS` matrix of `0` or a color/type index 1–9. The same index selects the entry in `COLORS` and `PIECES`, and is stored in the shape matrices themselves (e.g. T is filled with `3`).
+- **Piece encoding**: the board is a `ROWS × COLS` matrix of `0` or a color/type index 1–10. The same index selects the entry in `COLORS` and `PIECES`, and is stored in the shape matrices themselves (e.g. T is filled with `3`).
 - **Lock flow**: every path that lands a piece (gravity in `loop`, `softDrop`, `hardDrop`) must go through `lockPiece()` → `merge()` → `clearLines()` → `spawn()`. `spawn()` detects game over (new piece collides) and calls `endGame()`.
 - **Loop control**: `loop` self-schedules via `requestAnimationFrame` and stores the id in `animId`. Pause and game over `cancelAnimationFrame`; unpausing resets `lastTime` and calls `loop` directly. `init()` cancels any previous frame before starting a new one.
 - **Scoring/speed** live in `clearLines()`: `LINE_SCORES[cleared] * level`, level = `floor(lines/10)+1`, `dropInterval = max(100, 1000 - (level-1)*90)`. Soft drop gives 1 pt/row, hard drop 2 pts/row.

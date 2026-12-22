@@ -15,6 +15,7 @@ const COLORS = [
   '#ffb74d', // L - orange
   '#f06292', // + - pink
   '#a1887f', // U - brown
+  '#90a4ae', // Hueca - gris azulado
 ];
 
 const PIECES = [
@@ -28,6 +29,7 @@ const PIECES = [
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
   [[0,8,0],[8,8,8],[0,8,0]],                  // + (más)
   [[9,0,9],[9,9,9],[0,0,0]],                  // U
+  [[10,10,10],[10,0,10],[10,10,10]],          // Hueca (3×3 con centro vacío)
 ];
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
