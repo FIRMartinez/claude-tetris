@@ -1,3 +1,46 @@
+/* ---- Variables de tema (oscuro por defecto) ---- */
+:root {
+  --bg: #0f0f17;
+  --text: #e8e8f0;
+  --danger: #e57373;
+  --border: #2a2a3a;
+  --canvas-bg: #14141f;
+  --shadow: rgba(77, 208, 225, 0.12);
+  --label: #8a8aa0;
+  --accent: #4dd0e1;
+  --accent-hover: #80e5f0;
+  --muted: #a0a0b8;
+  --kbd-bg: #1e1e2c;
+  --kbd-border: #3a3a4c;
+  --kbd-text: #d0d0e0;
+  --switch-off: #3a3a4a;
+  --overlay-bg: rgba(15, 15, 23, 0.8);
+  --btn-text: #0f0f17;
+  --grid: #22222e;
+  --highlight: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='light'] {
+  --bg: #f2f2f7;
+  --text: #1a1a24;
+  --danger: #d32f2f;
+  --border: #c8c8d6;
+  --canvas-bg: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.12);
+  --label: #6a6a80;
+  --accent: #0097a7;
+  --accent-hover: #00838f;
+  --muted: #55556a;
+  --kbd-bg: #e6e6ef;
+  --kbd-border: #b8b8c8;
+  --kbd-text: #2a2a3a;
+  --switch-off: #b8b8c6;
+  --overlay-bg: rgba(242, 242, 247, 0.85);
+  --btn-text: #ffffff;
+  --grid: #e2e2ec;
+  --highlight: rgba(255, 255, 255, 0.5);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
