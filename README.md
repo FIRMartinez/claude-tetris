@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Power-up Bomba**: con un 10 % de probabilidad, una pieza trae un bloque bomba (marcado con una bomba dibujada). Al fijarse la pieza, destruye un área de 3×3 centrada en ese bloque y suma 10 puntos × nivel por cada bloque destruido.
 - **Power-up Rayo**: con un 10 % de probabilidad (exclusivo con la bomba), una pieza trae un bloque con un rayo. Al fijarse la pieza, vacía la fila completa o la columna completa de ese bloque (orientación aleatoria, indicada por el rayo horizontal o vertical) y suma 10 puntos × nivel por cada bloque destruido. Las filas superiores no bajan.
+- **Skins visuales** (selector en el panel): **Retro** (estilo clásico), **Neon** (fondo negro con brillo), **Pastel** (colores suaves y bordes redondeados) y **Pixel art** (textura de píxeles). Se aplican al instante, conviven con el modo claro/oscuro y la elección se guarda en `localStorage` (`tetris.skin`).
 - **Pausa** y **Game Over** con opción de reinicio.
 
 ---
