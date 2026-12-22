@@ -67,7 +67,8 @@ function applyTheme(light) {
   highlightColor = style.getPropertyValue('--highlight').trim() || highlightColor;
 }
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, explosion, flash, combo, comboFx, particles, audioCtx;
+let heldKeys = new Set();
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, startLevel, inputLocked, explosion, flash, combo, comboFx, particles, audioCtx;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -224,7 +225,7 @@ function clearLines() {
     } else {
       playClearSound();
     }
-    level = Math.floor(lines / 10) + 1;
+    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   } else {
@@ -501,17 +502,42 @@ function endGame() {
   overlay.classList.remove('hidden');
 }
 
+// ---- Menú de pausa ----
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const pauseControls = document.getElementById('pause-controls');
+const startLevelSelect = document.getElementById('start-level');
+const START_LEVEL_MAX = 10;
+
+let savedLevel = 1; // respaldo si localStorage falla
+
+function loadStartLevel() {
+  try {
+    const v = parseInt(localStorage.getItem('tetris.startLevel'), 10);
+    if (v >= 1 && v <= START_LEVEL_MAX) savedLevel = v;
+  } catch (e) { /* localStorage no disponible */ }
+  return savedLevel;
+}
+
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    pauseMenu.classList.add('hidden');
+    document.activeElement && document.activeElement.blur();
+    // ignorar las teclas que siguen pulsadas hasta que se suelten
+    inputLocked = new Set(heldKeys);
+    dropAccum = 0;
     lastTime = performance.now();
-    loop(lastTime);
+    animId = requestAnimationFrame(loop);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    pauseControls.classList.add('hidden');
+    controlsBtn.setAttribute('aria-expanded', 'false');
+    pauseMenu.classList.remove('hidden');
+    resumeBtn.focus();
   }
 }
 
@@ -537,10 +563,12 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = loadStartLevel();
+  level = startLevel;
+  inputLocked = new Set();
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   explosion = null;
   flash = null;
@@ -552,13 +580,20 @@ function init() {
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  heldKeys.add(e.code);
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    // Esc dentro del selector solo cierra su desplegable
+    if (!e.repeat && !(e.code === 'Escape' && document.activeElement === startLevelSelect)) togglePause();
+    return;
+  }
   if (paused || gameOver) return;
+  if (inputLocked.has(e.code)) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
@@ -582,6 +617,27 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+document.addEventListener('keyup', e => { heldKeys.delete(e.code); inputLocked.delete(e.code); });
+resumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', () => {
+  document.activeElement && document.activeElement.blur();
+  init();
+});
+controlsBtn.addEventListener('click', () => {
+  const open = pauseControls.classList.toggle('hidden') === false;
+  controlsBtn.setAttribute('aria-expanded', String(open));
+});
+for (let i = 1; i <= START_LEVEL_MAX; i++) {
+  const opt = document.createElement('option');
+  opt.value = opt.textContent = i;
+  startLevelSelect.appendChild(opt);
+}
+startLevelSelect.value = loadStartLevel();
+startLevelSelect.addEventListener('change', () => {
+  savedLevel = parseInt(startLevelSelect.value, 10);
+  try { localStorage.setItem('tetris.startLevel', startLevelSelect.value); } catch (e) { /* ignorar */ }
+});
 
 themeToggle.addEventListener('change', () => {
   applyTheme(themeToggle.checked);
