@@ -14,7 +14,7 @@ Open `index.html` directly, or serve statically (e.g. `python -m http.server 800
 
 Three files, all coupled through DOM ids:
 
-- `index.html` declares the elements `game.js` looks up by id at load time (`board`, `next-canvas`, `score`, `lines`, `level`, `overlay`, `overlay-title`, `overlay-score`, `restart-btn`). Renaming or removing an id breaks the script. `game.js` is loaded at the end of `<body>`, so it runs `init()` immediately.
+- `index.html` declares the elements `game.js` looks up by id at load time (`board`, `next-canvas`, `score`, `lines`, `level`, `overlay`, `overlay-title`, `overlay-score`, `restart-btn`). Renaming or removing an id breaks the script. `game.js` is loaded at the end of `<body>`, so it shows `#start-screen` (récords) and `init()` only runs when pressing «Jugar» (`started` gates the keydown handler). Records live in `localStorage` key `tetris.records` (`loadRecords`/`saveRecords`/`submitRecord`); `maxCombo` is tracked in `clearLines()`. Extra ids required: `start-screen`, `play-btn`, `reset-records-btn`, `name-entry`, `name-input`, `save-record-btn`, `go-records`, `go-records-table`, `go-records-stats`, `start-records-table`, `start-records-stats`.
 - `game.js` is a single global-state script (`'use strict'`, no modules). Mutable state (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropInterval`, `animId`, …) lives in top-level `let`s and is reset in `init()`, which is also the restart handler.
 - `style.css` holds the dark/retro theme; the `.hidden` class toggles the overlay.
 
