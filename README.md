@@ -41,6 +41,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
+- **Power-up Bomba**: con un 10 % de probabilidad, una pieza trae un bloque bomba (marcado con una bomba dibujada). Al fijarse la pieza, destruye un área de 3×3 centrada en ese bloque y suma 10 puntos × nivel por cada bloque destruido.
 - **Pausa** y **Game Over** con opción de reinicio.
 
 ---
@@ -176,6 +177,8 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLORS`       | Paleta de colores por tipo de pieza      | 7 colores             |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+| `BOMB_CHANCE`  | Probabilidad de que una pieza traiga bomba | `0.1`               |
+| `BOMB_POINTS`  | Puntos por bloque destruido (× nivel)    | `10`                  |
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
