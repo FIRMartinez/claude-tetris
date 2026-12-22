@@ -1,3 +1,46 @@
+/* ---- Variables de tema (oscuro por defecto) ---- */
+:root {
+  --bg: #0f0f14;
+  --text: #e8e8f0;
+  --muted: #9a9ab0;
+  --label: #7a7a92;
+  --accent: #4dd0e1;
+  --accent-hover: #80deea;
+  --danger: #ef5350;
+  --border: #2e2e3e;
+  --canvas-bg: #14141c;
+  --shadow: rgba(77, 208, 225, 0.12);
+  --kbd-bg: #22222e;
+  --kbd-border: #3a3a4e;
+  --kbd-text: #d0d0e0;
+  --switch-off: #3a3a4e;
+  --overlay-bg: rgba(10, 10, 16, 0.78);
+  --btn-text: #0f0f14;
+  --grid: #22222e;
+  --highlight: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='light'] {
+  --bg: #f2f2f7;
+  --text: #1c1c28;
+  --muted: #5c5c70;
+  --label: #6a6a80;
+  --accent: #0097a7;
+  --accent-hover: #00838f;
+  --danger: #d32f2f;
+  --border: #c4c4d2;
+  --canvas-bg: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.12);
+  --kbd-bg: #e4e4ee;
+  --kbd-border: #b8b8c8;
+  --kbd-text: #2a2a3a;
+  --switch-off: #a8a8ba;
+  --overlay-bg: rgba(242, 242, 247, 0.8);
+  --btn-text: #ffffff;
+  --grid: #e2e2ec;
+  --highlight: rgba(255, 255, 255, 0.5);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
