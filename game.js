@@ -40,6 +40,9 @@ const BOMB_POINTS = 10;  // puntos por bloque destruido (× nivel)
 const LIGHTNING_CHANCE = 0.1; // probabilidad de que una pieza traiga un rayo
 const LIGHTNING_POINTS = 10;  // puntos por bloque destruido (× nivel)
 
+const COMBO_MAX = 4;        // multiplicador máximo (x4)
+const COMBO_FX_MS = 1200;   // duración del efecto visual
+
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -64,7 +67,7 @@ function applyTheme(light) {
   highlightColor = style.getPropertyValue('--highlight').trim() || highlightColor;
 }
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, explosion, flash;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, explosion, flash, combo, comboFx, particles, audioCtx;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -142,10 +145,67 @@ function merge() {
         board[current.y + r][current.x + c] = current.shape[r][c];
 }
 
+function getAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, start, dur, type, vol) {
+  const a = getAudio();
+  if (!a) return;
+  const t = a.currentTime + start;
+  const osc = a.createOscillator();
+  const gain = a.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain);
+  gain.connect(a.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+
+// arpegio ascendente: más notas y más agudo cuanto mayor el combo
+function playComboSound(mult) {
+  const base = 440 * Math.pow(2, (mult - 2) * 3 / 12);
+  const ratios = [1, 5 / 4, 3 / 2, 2];
+  for (let i = 0; i < mult; i++)
+    playTone(base * ratios[i], i * 0.07, 0.25, 'square', 0.08);
+}
+
+function playClearSound() {
+  playTone(330, 0, 0.15, 'triangle', 0.1);
+}
+
+function spawnParticles(rows, mult) {
+  const colors = ['#ffd54f', '#ff8a65', '#f06292', '#4dd0e1'];
+  const n = 14 * mult;
+  for (const row of rows) {
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        x: Math.random() * COLS * BLOCK,
+        y: row * BLOCK + BLOCK / 2,
+        vx: (Math.random() - 0.5) * 240,
+        vy: -Math.random() * 200 - 40,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        until: performance.now() + 600 + Math.random() * 400,
+      });
+    }
+  }
+}
+
 function clearLines() {
   let cleared = 0;
+  const clearedRows = [];
   for (let r = ROWS - 1; r >= 0; r--) {
     if (board[r].every(v => v !== 0)) {
+      clearedRows.push(r);
       board.splice(r, 1);
       board.unshift(new Array(COLS).fill(0));
       cleared++;
@@ -153,11 +213,22 @@ function clearLines() {
     }
   }
   if (cleared) {
+    combo++;
+    const mult = Math.min(combo, COMBO_MAX);
     lines += cleared;
-    score += (LINE_SCORES[cleared] || 0) * level;
+    score += (LINE_SCORES[cleared] || 0) * level * mult;
+    if (mult >= 2) {
+      comboFx = { mult, start: performance.now(), until: performance.now() + COMBO_FX_MS };
+      spawnParticles(clearedRows, mult);
+      playComboSound(mult);
+    } else {
+      playClearSound();
+    }
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
+  } else {
+    combo = 0;
   }
 }
 
@@ -349,6 +420,8 @@ function draw() {
     }
   }
 
+  drawComboFx();
+
   // explosión
   if (explosion) {
     if (performance.now() < explosion.until) {
@@ -360,6 +433,50 @@ function draw() {
       explosion = null;
     }
   }
+}
+
+function drawComboFx() {
+  const now = performance.now();
+
+  // partículas
+  particles = particles.filter(p => p.until > now);
+  for (const p of particles) {
+    p.x += p.vx / 60;
+    p.y += p.vy / 60;
+    p.vy += 6;
+    ctx.globalAlpha = Math.min(1, (p.until - now) / 300);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  if (!comboFx) return;
+  if (now >= comboFx.until) { comboFx = null; return; }
+  const t = (now - comboFx.start) / COMBO_FX_MS; // 0..1
+  const fade = 1 - t;
+  const hue = (comboFx.mult - 2) * 40 + 40; // amarillo → naranja → rojo
+
+  // borde brillante
+  ctx.strokeStyle = `hsla(${hue},100%,60%,${fade})`;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+
+  // texto con efecto "pop"
+  const scale = 1 + 0.5 * Math.max(0, 1 - t * 6);
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 3 - t * 40);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = Math.min(1, fade * 2);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.fillStyle = `hsl(${hue},100%,60%)`;
+  const label = `COMBO x${comboFx.mult}`;
+  ctx.strokeText(label, 0, 0);
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
 }
 
 function drawNext() {
@@ -427,6 +544,9 @@ function init() {
   dropAccum = 0;
   explosion = null;
   flash = null;
+  combo = 0;
+  comboFx = null;
+  particles = [];
   lastTime = performance.now();
   next = randomPiece();
   spawn();
