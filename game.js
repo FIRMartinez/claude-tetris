@@ -37,6 +37,9 @@ const LINE_SCORES = [0, 100, 300, 500, 800];
 const BOMB_CHANCE = 0.1; // probabilidad de que una pieza traiga una bomba
 const BOMB_POINTS = 10;  // puntos por bloque destruido (× nivel)
 
+const LIGHTNING_CHANCE = 0.1; // probabilidad de que una pieza traiga un rayo
+const LIGHTNING_POINTS = 10;  // puntos por bloque destruido (× nivel)
+
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -61,24 +64,32 @@ function applyTheme(light) {
   highlightColor = style.getPropertyValue('--highlight').trim() || highlightColor;
 }
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, explosion;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, explosion, flash;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
+}
+
+function randomCell(shape) {
+  const cells = [];
+  for (let r = 0; r < shape.length; r++)
+    for (let c = 0; c < shape[r].length; c++)
+      if (shape[r][c]) cells.push({ r, c });
+  return cells[Math.floor(Math.random() * cells.length)];
 }
 
 function randomPiece() {
   const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
   const shape = PIECES[type].map(row => [...row]);
   let bomb = null;
-  if (Math.random() < BOMB_CHANCE) {
-    const cells = [];
-    for (let r = 0; r < shape.length; r++)
-      for (let c = 0; c < shape[r].length; c++)
-        if (shape[r][c]) cells.push({ r, c });
-    bomb = cells[Math.floor(Math.random() * cells.length)];
+  let lightning = null;
+  const roll = Math.random();
+  if (roll < BOMB_CHANCE) {
+    bomb = randomCell(shape);
+  } else if (roll < BOMB_CHANCE + LIGHTNING_CHANCE) {
+    lightning = { ...randomCell(shape), dir: Math.random() < 0.5 ? 'row' : 'col' };
   }
-  return { type, shape, bomb, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
+  return { type, shape, bomb, lightning, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
 }
 
 function collide(shape, ox, oy) {
@@ -111,6 +122,11 @@ function tryRotate() {
       if (current.bomb) {
         const rows = current.shape.length;
         current.bomb = { r: current.bomb.c, c: rows - 1 - current.bomb.r };
+      }
+      if (current.lightning) {
+        const rows = current.shape.length;
+        const l = current.lightning;
+        current.lightning = { r: l.c, c: rows - 1 - l.r, dir: l.dir === 'row' ? 'col' : 'row' };
       }
       current.shape = rotated;
       current.x += kick;
@@ -184,9 +200,25 @@ function explode(cx, cy) {
   updateHUD();
 }
 
+function strike(cx, cy, dir) {
+  let destroyed = 0;
+  if (dir === 'row') {
+    for (let c = 0; c < COLS; c++)
+      if (board[cy][c]) { board[cy][c] = 0; destroyed++; }
+  } else {
+    for (let r = 0; r < ROWS; r++)
+      if (board[r][cx]) { board[r][cx] = 0; destroyed++; }
+  }
+  score += destroyed * LIGHTNING_POINTS * level;
+  flash = { dir, x: cx, y: cy, until: performance.now() + 250 };
+  updateHUD();
+}
+
 function lockPiece() {
   merge();
   if (current.bomb) explode(current.x + current.bomb.c, current.y + current.bomb.r);
+  if (current.lightning)
+    strike(current.x + current.lightning.c, current.y + current.lightning.r, current.lightning.dir);
   clearLines();
   spawn();
 }
@@ -238,6 +270,28 @@ function drawBombMark(context, x, y, size, alpha) {
   context.globalAlpha = 1;
 }
 
+function drawLightningMark(context, x, y, size, dir, alpha) {
+  context.save();
+  context.globalAlpha = alpha ?? 1;
+  context.translate(x * size + size / 2, y * size + size / 2 + 1);
+  if (dir === 'row') context.rotate(Math.PI / 2);
+  const s = size / 30;
+  context.beginPath();
+  context.moveTo(3 * s, -12 * s);
+  context.lineTo(-6 * s, 2 * s);
+  context.lineTo(-1 * s, 2 * s);
+  context.lineTo(-3 * s, 12 * s);
+  context.lineTo(6 * s, -3 * s);
+  context.lineTo(1 * s, -3 * s);
+  context.closePath();
+  context.fillStyle = '#ffeb3b';
+  context.fill();
+  context.strokeStyle = '#1a1a1a';
+  context.lineWidth = 1.5;
+  context.stroke();
+  context.restore();
+}
+
 function drawGrid() {
   ctx.strokeStyle = gridColor;
   ctx.lineWidth = 0.5;
@@ -272,6 +326,8 @@ function draw() {
         drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
   if (current.bomb)
     drawBombMark(ctx, current.x + current.bomb.c, gy + current.bomb.r, BLOCK, 0.3);
+  if (current.lightning)
+    drawLightningMark(ctx, current.x + current.lightning.c, gy + current.lightning.r, BLOCK, current.lightning.dir, 0.3);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
@@ -279,6 +335,19 @@ function draw() {
       drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK);
   if (current.bomb)
     drawBombMark(ctx, current.x + current.bomb.c, current.y + current.bomb.r, BLOCK);
+  if (current.lightning)
+    drawLightningMark(ctx, current.x + current.lightning.c, current.y + current.lightning.r, BLOCK, current.lightning.dir);
+
+  // destello del rayo
+  if (flash) {
+    if (performance.now() < flash.until) {
+      ctx.fillStyle = 'rgba(255,235,59,0.55)';
+      if (flash.dir === 'row') ctx.fillRect(0, flash.y * BLOCK, COLS * BLOCK, BLOCK);
+      else ctx.fillRect(flash.x * BLOCK, 0, BLOCK, ROWS * BLOCK);
+    } else {
+      flash = null;
+    }
+  }
 
   // explosión
   if (explosion) {
@@ -303,6 +372,8 @@ function drawNext() {
     for (let c = 0; c < shape[r].length; c++)
       drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
   if (next.bomb) drawBombMark(nextCtx, offX + next.bomb.c, offY + next.bomb.r, NB);
+  if (next.lightning)
+    drawLightningMark(nextCtx, offX + next.lightning.c, offY + next.lightning.r, NB, next.lightning.dir);
 }
 
 function endGame() {
@@ -355,6 +426,7 @@ function init() {
   dropInterval = 1000;
   dropAccum = 0;
   explosion = null;
+  flash = null;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
